@@ -226,24 +226,20 @@ Naive Baseline   ████████████████████   
 
 ## 7. Enterprise Information Systems (EIS) Decision Support
 
-```
-       Illustrative collection scenario for FY 2030–31
-                      Total Generation: 2,674,580 MT
-                                    │
-            ┌───────────────────────┴───────────────────────┐
-            ▼                                               ▼
-    Selected collection share                      Remaining share
-             (80%)                                      (20%)
-       2,139,664 MT                                      534,916 MT
-```
+Illustrative collection scenario for FY 2030–31, using the scenario range from section 6 and an assumed 80% collection share:
+
+| Case | Generation (MT) | Collected at 80% (MT) | Remaining (MT) |
+| :--- | :---: | :---: | :---: |
+| Low | 1,172,537 | 938,030 | 234,507 |
+| **Median (planning base)** | **1,433,882** | **1,147,106** | **286,776** |
+| High | 2,674,580 | 2,139,664 | 534,916 |
 
 ### 7.1 Industrial Capacity Planning
-Applying an illustrative 80% collection share to the framework-adjusted projection gives the following planning scenario.
-- **Illustrative collection volume.** At that share, 2,139,664 tonnes would enter formal collection. Compliance assessment would require producer-specific obligation data.
+- **Illustrative collection volume.** Plan on the median case (1,147,106 tonnes) and test the plan against the low and high cases. Compliance assessment would require producer-specific obligation data.
 - **Current Infrastructure Gap:** While nominal authorized capacity across India exceeds $2\text{ M MT}$, operational processing is heavily concentrated in four states (Maharashtra, Gujarat, Tamil Nadu, and Haryana). Enterprise logistics systems must prioritize **secondary aggregation hubs in Tier-2 and Tier-3 urban centres** to bridge the spatial collection gap.
 
 ### 7.2 Enterprise Decision Rules
-1. **Capacity sizing.** Compare a 1.43 million-tonne ARIMA scenario with a 2.67 million-tonne framework-adjusted linear scenario before committing to capacity. Both extrapolate beyond the one-year evaluation horizon.
+1. **Capacity sizing.** Size initial capacity around the median, and check that the plan still works anywhere from 1.17 to 2.67 million tonnes. All cases extrapolate well beyond the one-year evaluation horizon.
 2. **Rule 2 (Regulatory Reconciliation):** Never mix CPCB figures directly with Global E-waste Monitor benchmarks ($>4\text{ M MT}$) in corporate compliance reporting. CPCB tracks statutory EPR producer declarations, whereas GEM models total physical waste.
 3. **Rule 3 (Model Deprecation):** Do not deploy Random Forest or XGBoost models in production ERP/EIS modules for multi-year forecasting unless external macroeconomic drivers (GDP, smartphone shipments, urbanization rate) are integrated as exogenous regressors.
 
