@@ -54,6 +54,9 @@ robust_json = df_robust.to_dict(orient='records')
 quality_json = df_quality.to_dict(orient='records')
 sources_json = df_sources.to_dict(orient='records')
 
+end = df_band.iloc[-1]  # FY 2030-31 scenario range
+plan_low, plan_mid, plan_high = (int(end.low_tonnes), int(end.base_tonnes), int(end.high_tonnes))
+
 html_content = f"""<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -438,9 +441,9 @@ html_content = f"""<!DOCTYPE html>
             <div class="mb-3">
               <label class="form-label small fw-bold">Select Forecast Scenario:</label>
               <select class="form-select form-select-sm" id="scenarioSelect" onchange="calcPlanning()">
-                <option value="2674580">Linear Regression FW (2,674,580 MT)</option>
-                <option value="2262371">Linear Regression Standard (2,262,371 MT)</option>
-                <option value="1433882">ARIMA Conservative (1,433,882 MT)</option>
+                <option value="{plan_low}">Low case ({plan_low:,} MT)</option>
+                <option value="{plan_mid}" selected>Median case ({plan_mid:,} MT)</option>
+                <option value="{plan_high}">High case ({plan_high:,} MT)</option>
                 <option value="14000000">NITI Aayog 2030 projection (14,000,000 MT, different scope)</option>
               </select>
             </div>
@@ -448,11 +451,11 @@ html_content = f"""<!DOCTYPE html>
             <div class="p-3 bg-light rounded">
               <div class="d-flex justify-content-between mb-2">
                 <span class="small text-muted">Illustrative collection volume</span>
-                <strong id="calcCollectionVal" class="text-primary">2,139,664 MT</strong>
+                <strong id="calcCollectionVal" class="text-primary">{round(plan_mid * 0.8):,} MT</strong>
               </div>
               <div class="d-flex justify-content-between">
                 <span class="small text-muted">Volume outside scenario share</span>
-                <strong id="calcUncollectedVal" class="text-danger">534,916 MT</strong>
+                <strong id="calcUncollectedVal" class="text-danger">{plan_mid - round(plan_mid * 0.8):,} MT</strong>
               </div>
             </div>
             <button class="btn btn-sm btn-outline-primary w-100 mt-3" onclick="calcPlanning()">Re-calculate</button>
@@ -824,10 +827,10 @@ new Chart(document.getElementById('expDChart'), {{
 new Chart(document.getElementById('planningChart'), {{
   type: 'bar',
   data: {{
-    labels: ['2024-25 Baseline', '2030 (ARIMA)', '2030 (LinReg Std)', '2030 (LinReg FW)', '2030 (NITI, different scope)'],
+    labels: ['2024-25 Actual', '2030-31 Low', '2030-31 Median', '2030-31 High', '2030 (NITI, different scope)'],
     datasets: [{{
       label: 'E-Waste Quantity (Million MT)',
-      data: [1.398, 1.434, 2.262, 2.675, 14.0],
+      data: [1.398, {plan_low / 1e6:.3f}, {plan_mid / 1e6:.3f}, {plan_high / 1e6:.3f}, 14.0],
       backgroundColor: ['#6c757d', '#198754', '#0d6efd', '#0dcaf0', '#dc3545'],
       borderRadius: 6
     }}]
