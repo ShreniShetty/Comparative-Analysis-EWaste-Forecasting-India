@@ -11,7 +11,7 @@
 
 This study audits the sources of India’s reported national e-waste generation and compares seven variants from six forecasting families. The series comprises eight annual estimates from FY 2017–18 to FY 2024–25. Six estimates fall under the 2016 Rules and two under the 2022 Rules.
 
-Across four one-year-ahead expanding-window forecasts, the naive baseline had the lowest MAE (190,280 tonnes), followed by ARIMA(1,1,0) (214,388 tonnes). Random forest and XGBoost had MAEs of 323,631 and 361,350 tonnes. For FY 2030–31, framework-adjusted linear regression gives 2,674,580 tonnes if the fitted slope and reporting framework persist. The Gaussian process’s predictive standard deviation increases 210.9% between the first and sixth forecast years. These six-year projections have no observed outcomes in the dataset.
+Across four one-year-ahead expanding-window forecasts, the naive baseline had the lowest MAE (190,280 tonnes), followed by ARIMA(1,1,0) (214,388 tonnes). Random forest and XGBoost had MAEs of 323,631 and 361,350 tonnes. For FY 2030–31, framework-adjusted linear regression gives 2,674,580 tonnes if the fitted slope and reporting framework persist. Across the five models that can extrapolate, FY 2030–31 ranges from 1,172,537 to 2,674,580 tonnes (median 1,433,882). With only four test points the model ranking is unstable. These six-year projections have no observed outcomes in the dataset.
 
 ---
 
@@ -115,7 +115,7 @@ $$\begin{array}{lccccc}
 \hline
 \text{Naive Baseline} & \text{Rolling-Origin (4 folds)} & \mathbf{190,280} & \mathbf{229,924} & \mathbf{13.7\%} & \mathbf{13.3\%} \\
 \text{ARIMA(1, 1, 0)} & \text{Rolling-Origin (4 folds)} & 214,388 & 237,854 & 15.5\% & 15.2\% \\
-\text{Gaussian Process} & \text{Rolling-Origin (4 folds)} & 236,555 & 435,561 & 16.8\% & 23.9\% \\
+\text{Gaussian Process} & \text{Rolling-Origin (4 folds)} & 217,264 & 290,437 & 15.7\% & 17.6\% \\
 \text{Linear Regression (FW)} & \text{Rolling-Origin (4 folds)} & 251,994 & 345,223 & 18.7\% & 15.9\% \\
 \text{Linear Regression (Std)} & \text{Rolling-Origin (4 folds)} & 322,003 & 384,669 & 23.7\% & 20.2\% \\
 \text{Random Forest} & \text{Rolling-Origin (4 folds)} & 323,631 & 389,581 & 21.2\% & 24.2\% \\
@@ -124,6 +124,8 @@ $$\begin{array}{lccccc}
 \end{array}$$
 
 ### 4.2 Critical Empirical Interpretations
+**The ranking is not statistically reliable.** Dropping one of the four test years moves the Gaussian process anywhere from 1st to 5th and framework-adjusted regression from 1st to 6th.
+
 1. **One-year benchmark.** Carrying the previous year’s reported generation forward gave the lowest MAE over the four origins. Its largest miss was 354,830 tonnes in FY 2023–24, the first year of the new framework.
 2. **ARIMA's First-Difference Filtering:** ARIMA(1,1,0) achieved the lowest error among parameterized models ($\text{MAE} = 214,388\text{ MT}$, $\text{MAPE} = 15.5\%$), effectively modeling year-on-year velocity changes rather than absolute levels.
 3. **Framework indicator.** Adding the framework flag reduced mean absolute error from 322,003 to 251,994 tonnes (21.7%). Both models made identical predictions for the first three test years. In FY 2024–25, after one new-framework observation entered training, absolute error fell from 345,644 to 65,609 tonnes.
@@ -140,7 +142,7 @@ $$\begin{array}{lccccc}
      ▼                  ▼                             ▼                  ▼
   Exp A: History    Exp B: Jackknife              Exp C: Noise       Exp D: Bayesian
    Contraction        Drop-One                      Injection          Uncertainty
-(n=6 vs 5 vs 4)   (Leave-One-Out)               (5%, 10%, 20%)       (GP Divergence)
+(n=6 vs 5 vs 4)   (Leave-One-Out)               (5%, 10%, 20%)       (GP Intervals) 
 ```
 
 ### 5.1 Experiment A: Training Window Contraction
@@ -167,16 +169,29 @@ Injecting Gaussian noise ($\mathcal{N}(0, \sigma^2)$ with $\sigma \in \{5\%, 10\
 The ± values give the population standard deviation of trial MAE. Mean MAPE across the 20 trials was 52.2%, 52.5% and 55.0% at the three successive noise levels.
 
 ### 5.4 Experiment D: Gaussian Process Forecast Uncertainty
-Gaussian Process Regression explicitly quantifies out-of-sample predictive uncertainty across the future horizon:
-- **FY 2025–26 (1-Step Ahead):** $\text{Forecast} = 1,163,634\text{ MT}$, $\sigma = 238,196\text{ MT}$, $95\%\text{ CI: } [696,769 \text{ to } 1,630,498\text{ MT}]$
-- **FY 2027–28 (3-Step Ahead):** $\text{Forecast} = 734,458\text{ MT}$, $\sigma = 427,747\text{ MT}$, $95\%\text{ CI: } [-103,927 \text{ to } 1,572,842\text{ MT}]$
-- **FY 2030–31 (6-Step Ahead):** $\text{Forecast} = 229,283\text{ MT}$, $\sigma = 740,679\text{ MT}$, $95\%\text{ CI: } [-1,222,447 \text{ to } 1,681,013\text{ MT}]$
+The Gaussian process is fitted to standardized $\log(\text{tonnes})$, so its median forecast and interval bounds are always positive:
+- **FY 2025–26 (1-Step Ahead):** $\text{Median} = 1,400,516\text{ MT}$, $95\%\text{ interval: } [1,046,199 \text{ to } 1,874,829\text{ MT}]$
+- **FY 2027–28 (3-Step Ahead):** $\text{Median} = 1,344,182\text{ MT}$, $95\%\text{ interval: } [750,908 \text{ to } 2,406,185\text{ MT}]$
+- **FY 2030–31 (6-Step Ahead):** $\text{Median} = 1,172,537\text{ MT}$, $95\%\text{ interval: } [621,766 \text{ to } 2,211,193\text{ MT}]$
 
-Between the first and sixth forecast years, predictive standard deviation rose 210.9%. The corresponding nominal 95% interval half-width rose from 466,864 to 1,451,730 tonnes. The lower bound is already negative in FY 2027–28. Physical generation is nonnegative, and interval coverage has not been tested.
+The equivalent standard deviation (95% interval width / 3.92) is about 211,000 tonnes in the first forecast year and 405,000 in the sixth. Interval coverage has not been tested. An earlier fit on unscaled tonnes gave negative lower bounds and has been replaced.
 
 ---
 
 ## 6. Multi-Model Forecasts Through FY 2030–31 & Extrapolation Validity
+
+**Headline result: a scenario range.** Minimum, median and maximum across Naive, both linear regressions, ARIMA(1,1,0) and the Gaussian process. Tree models are excluded because they cannot extrapolate.
+
+| Financial Year | Low (MT) | Median (MT) | High (MT) |
+| :---: | :---: | :---: | :---: |
+| 2025–26 | 1,397,956 | 1,426,696 | 1,710,046 |
+| 2026–27 | 1,397,956 | 1,432,446 | 1,844,759 |
+| 2027–28 | 1,344,182 | 1,433,596 | 2,052,214 |
+| 2028–29 | 1,252,429 | 1,433,826 | 2,259,669 |
+| 2029–30 | 1,195,686 | 1,433,872 | 2,467,124 |
+| 2030–31 | 1,172,537 | 1,433,882 | 2,674,580 |
+
+Individual model forecasts (Gaussian process values are in section 5.4):
 
 $$\begin{array}{lcccccc}
 \hline

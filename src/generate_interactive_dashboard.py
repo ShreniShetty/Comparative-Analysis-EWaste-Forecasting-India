@@ -29,6 +29,11 @@ df_preds = pd.read_csv(os.path.join(PBI_DIR, 'model_predictions.csv'))
 df_robust = pd.read_csv(os.path.join(PBI_DIR, 'model_robustness_results.csv'))
 df_quality = pd.read_csv(os.path.join(PBI_DIR, 'data_quality_report.csv'))
 df_sources = pd.read_csv(os.path.join(PBI_DIR, 'source_register.csv'))
+df_band = pd.read_csv(os.path.join(PBI_DIR, 'scenario_band.csv'))
+band_rows = ''.join(
+    f'<tr><td><strong>{r.financial_year}</strong></td><td>{r.low_tonnes:,.0f}</td>'
+    f'<td>{r.base_tonnes:,.0f}</td><td>{r.high_tonnes:,.0f}</td></tr>'
+    for r in df_band.itertuples())
 source_links = {
     'S01': 'https://www.pib.gov.in/PressReleasePage.aspx?PRID=1943201',
     'S_RS': 'https://sansad.in/getFile/annex/266/AU2384_9gmDUV.pdf?source=pqars',
@@ -210,6 +215,16 @@ html_content = f"""<!DOCTYPE html>
 
     <!-- PAGE 2: FORECAST COMPARISON -->
     <div class="tab-pane fade" id="forecast" role="tabpanel">
+      <div class="card p-4 mb-3">
+        <h5 class="fw-bold">Headline forecast: scenario range (tonnes)</h5>
+        <p class="small text-muted">Read this as a range, not a prediction: 8 observations and a change of reporting rules. Min, median and max of Naive, both linear regressions, ARIMA and Gaussian Process. Tree models are excluded because they cannot extrapolate.</p>
+        <div class="table-responsive">
+          <table class="table table-sm table-bordered text-center mb-0">
+            <thead class="table-dark"><tr><th>FY</th><th>Low</th><th>Median</th><th>High</th></tr></thead>
+            <tbody>{band_rows}</tbody>
+          </table>
+        </div>
+      </div>
       <div class="row g-3 mb-3">
         <div class="col-12">
           <div class="card p-4">
@@ -251,7 +266,7 @@ html_content = f"""<!DOCTYPE html>
                     <th>ARIMA</th>
                     <th>Random Forest</th>
                     <th>XGBoost</th>
-                    <th>Gaussian Process (Mean)</th>
+                    <th>Gaussian Process (Median)</th>
                     <th>GP 95% Band</th>
                   </tr>
                 </thead>
@@ -268,6 +283,7 @@ html_content = f"""<!DOCTYPE html>
 
     <!-- PAGE 3: MODEL PERFORMANCE -->
     <div class="tab-pane fade" id="performance" role="tabpanel">
+      <div class="alert alert-warning small"><strong>The ranking is not reliable.</strong> There are only four test points. Dropping one year moves the Gaussian Process anywhere from 1st to 5th and framework-adjusted regression from 1st to 6th. The framework flag is only tested in the last fold.</div>
       <p class="mb-3">Each model makes four one-year forecasts. Train on the first four years and predict FY 2021–22, then add the observed year and repeat through FY 2024–25. MAE is the average absolute miss in tonnes. MAPE expresses the average miss as a percentage of observed generation.</p>
       <div class="row g-3 mb-4">
         <div class="col-md-3">
@@ -334,7 +350,7 @@ html_content = f"""<!DOCTYPE html>
                     <th>RMSE (MT)</th>
                     <th>MAPE (%)</th>
                     <th>sMAPE (%)</th>
-                    <th>Extrapolation Suitability</th>
+                    <th>Note</th>
                   </tr>
                 </thead>
                 <tbody></tbody>
@@ -387,7 +403,7 @@ html_content = f"""<!DOCTYPE html>
         <div class="col-lg-6">
           <div class="card p-4">
             <h5 class="fw-bold mb-2"><i class="bi bi-cone-striped me-2"></i>Exp D: Gaussian Process Forecast Uncertainty</h5>
-            <p class="text-muted small">Model-implied predictive standard deviation at each forecast horizon.</p>
+            <p class="text-muted small">Equivalent standard deviation (95% interval width / 3.92) at each forecast horizon.</p>
             <div class="chart-container">
               <canvas id="expDChart"></canvas>
             </div>
@@ -671,11 +687,11 @@ futureYears.forEach(yr => {{
     <td><strong>${{yr}}</strong></td>
     <td>${{getF('Naive Baseline')}}</td>
     <td>${{getF('Linear Regression')}}</td>
-    <td class="table-info fw-bold">${{getF('Linear Regression (FW)')}}</td>
+    <td>${{getF('Linear Regression (FW)')}}</td>
     <td>${{getF('ARIMA(1,1,0)')}}</td>
     <td>${{getF('Random Forest')}}</td>
     <td>${{getF('XGBoost')}}</td>
-    <td class="text-danger">${{getF('Gaussian Process')}}</td>
+    <td>${{getF('Gaussian Process')}}</td>
     <td class="small text-muted">${{band}}</td>
   `;
   matrixTbody.appendChild(tr);
@@ -722,11 +738,11 @@ new Chart(document.getElementById('mapeChart'), {{
 const mTable = document.querySelector('#metricsTable tbody');
 metricsSorted.forEach(m => {{
   const tr = document.createElement('tr');
-  let suit = '<span class="badge bg-success">Suitable</span>';
+  let suit = '<span class="badge bg-secondary">Ranking inconclusive</span>';
   if (m.Model.includes('Random Forest') || m.Model.includes('XGBoost')) {{
     suit = '<span class="badge bg-danger">Cannot Extrapolate</span>';
   }} else if (m.Model.includes('Gaussian Process')) {{
-    suit = '<span class="badge bg-warning text-dark">High Divergence</span>';
+    suit = '<span class="badge bg-warning text-dark">Wide Interval</span>';
   }}
   tr.innerHTML = `
     <td><strong>${{m.Model}}</strong></td>
@@ -793,7 +809,7 @@ new Chart(document.getElementById('expDChart'), {{
   data: {{
     labels: expD.map(d => d.config.replace('FY ', '')),
     datasets: [{{
-      label: 'GP Predictive Std (Tonnes)',
+      label: 'GP Equivalent Std (Tonnes)',
       data: expD.map(d => d.forecast_std_tonnes),
       borderColor: '#dc3545',
       backgroundColor: 'rgba(220,53,69,0.1)',
