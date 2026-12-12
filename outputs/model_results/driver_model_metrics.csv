@@ -1,0 +1,13 @@
+series,driver,mean_life_years,primary,MAE_tonnes,RMSE_tonnes,MAPE_pct
+A,household_consumption_const,5,False,263475,295942,17.5
+B,household_consumption_const,5,False,311225,325824,19.5
+A,household_consumption_const,7,True,268771,297780,18.0
+B,household_consumption_const,7,True,310472,324062,19.5
+A,household_consumption_const,9,False,271242,299459,18.1
+B,household_consumption_const,9,False,311575,324990,19.6
+A,gdp_per_capita_const,5,False,249177,310237,16.2
+B,gdp_per_capita_const,5,False,328998,356924,20.3
+A,gdp_per_capita_const,7,False,255451,309644,16.7
+B,gdp_per_capita_const,7,False,327755,352235,20.3
+A,gdp_per_capita_const,9,False,258225,309885,16.9
+B,gdp_per_capita_const,9,False,327970,351142,20.3

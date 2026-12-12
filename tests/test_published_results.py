@@ -82,6 +82,14 @@ class ForecastSanityTest(unittest.TestCase):
         for row in rows:
             self.assertLessEqual(int(row["best_rank"]), int(row["worst_rank"]))
 
+    def test_driver_model_reports_both_series_and_one_primary_setting(self):
+        rows = read_rows("outputs/model_results/driver_model_metrics.csv")
+        primary = [r for r in rows if r["primary"] == "True"]
+        self.assertEqual(sorted(r["series"] for r in primary), ["A", "B"])
+        self.assertTrue(all(r["mean_life_years"] == "7" for r in primary))
+        for row in read_rows("outputs/model_results/driver_model_forecasts.csv"):
+            self.assertGreater(float(row["forecast_tonnes"]), 0)
+
     def test_arima_diagnostics_file_exists(self):
         # Fallbacks/convergence problems must be recorded, never silent.
         self.assertTrue((ROOT / "outputs/model_results/arima_diagnostics.csv").exists())

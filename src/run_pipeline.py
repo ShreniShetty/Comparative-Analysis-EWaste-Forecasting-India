@@ -19,6 +19,7 @@ steps = [
     '01_inspect_and_audit.py',
     '02_prepare_data.py',
     '03_train_evaluate_forecast.py',
+    '04_driver_model.py',
     'generate_interactive_dashboard.py'
 ]
 

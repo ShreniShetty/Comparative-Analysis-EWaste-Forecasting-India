@@ -82,6 +82,17 @@ $$y_* \mid X, y, x_* \sim \mathcal{N}(\mu_*, \sigma_*^2)$$
 
 ---
 
+### Driver-based model (`src/04_driver_model.py`)
+$$E(y) = k \sum_{a=1}^{15} w(a)\,D(y-a)$$
+$D$ is a spending measure, $w(a)$ a discretised Weibull lifetime distribution and $k$ the only fitted parameter. Primary setting, fixed before it was run: household final consumption (World Bank, constant prices), mean lifetime 7 years, shape 2. It was added after the time-based comparison. Lifetimes of 5 and 9 years and GDP per capita are sensitivity checks. **This is not the CPCB method**: no public annual series of equipment sales by category was found, so total spending stands in for it.
+
+Result: rolling-origin MAE is 268,771 t (naive: 190,280 t), so it does **not** beat the naive rule.
+
+### Two official values for FY 2023-24
+A Rajya Sabha reply (AU 2384, 16 Dec 2024) gives 1,751,236 t; the PIB release of 24 Jul 2025 gives 1,254,287 t. With the first, generation rose 8.8% over FY 2022-23; with the second it fell 22.05%. No official explanation has been located. The driver model is run under both (`series` A and B in `driver_model_metrics.csv`).
+
+---
+
 ## 4. Evaluation Strategy: Rolling-Origin Backtesting
 
 > **Interpretation limits.** Each model is scored on only 4 one-step-ahead points, one of which (FY 2023–24) straddles the reporting-framework break. Rankings are unstable (see `fold_sensitivity.csv`), and the framework-flag model is identifiable in only the final fold (`framework_flag_diagnostic.csv`). Differences between the top models should not be read as evidence that one is better.
